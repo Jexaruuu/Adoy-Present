@@ -128,6 +128,9 @@ const DRAG_UP_ICON_IMAGE = 'bluecandycane.png'
 const CORNER_IMAGE = 'jumpingcat.gif'
 const EXTRA_CORNER_IMAGE = 'playingcat.gif'
 
+const POPUP_MESSAGE = 'Before you open the envelope, claim this first. VIP Code para sa main account mo Adoyyy. Thankyou :)'
+const POPUP_CUSTOM_CODE = 'J8V4-3FDQ-64KT-MYJP'
+
 function shuffleArray(items) {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i--) {
@@ -185,6 +188,8 @@ function HangingCatShelf({ shelf, lookDirection = 'right' }) {
 
 export default function EightPage({ onBack, onNext }) {
   useState(() => buildRandomizedShelves())
+  const [showPopup, setShowPopup] = useState(true)
+  const [copied, setCopied] = useState(false)
   const [isLetterOpen, setIsLetterOpen] = useState(false)
   const [sealOffsetY, setSealOffsetY] = useState(0)
   const [isDraggingSeal, setIsDraggingSeal] = useState(false)
@@ -196,6 +201,30 @@ export default function EightPage({ onBack, onNext }) {
   const letterDragStartYRef = useRef(null)
   const letterDragStartScrollTopRef = useRef(0)
   const isLetterDraggingRef = useRef(false)
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(POPUP_CUSTOM_CODE)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      const textArea = document.createElement('textarea')
+      textArea.value = POPUP_CUSTOM_CODE
+      document.body.appendChild(textArea)
+      textArea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textArea)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    }
+  }
+
+  const handlePopupBack = () => {
+    setShowPopup(false)
+    if (onBack) {
+      onBack()
+    }
+  }
 
   const handleSealPointerDown = (e) => {
     if (isLetterOpen) return
@@ -327,7 +356,71 @@ export default function EightPage({ onBack, onNext }) {
         .no-scrollbar::-webkit-scrollbar {
           display: none;
         }
+        .pixel-box {
+          box-shadow:
+            0 0 0 3px #38bdf8,
+            0 0 0 6px #0c4a6e,
+            0 12px 0 6px #020617;
+          image-rendering: pixelated;
+        }
+        .pixel-btn {
+          box-shadow:
+            0 0 0 2px #7dd3fc,
+            0 4px 0 2px #0369a1;
+        }
+        .pixel-btn:active {
+          transform: translateY(4px);
+          box-shadow:
+            0 0 0 2px #7dd3fc,
+            0 0 0 2px #0369a1;
+        }
       `}</style>
+
+      {showPopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 px-4 backdrop-blur-sm">
+          <div className="pixel-box w-full max-w-md bg-gradient-to-b from-blue-900 via-sky-950 to-indigo-950 p-5 sm:p-6 text-white font-mono">
+            <div className="mb-4 flex items-center justify-between border-b-2 border-sky-400/50 pb-2">
+              <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-sky-300">
+                GIFT CODE
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowPopup(false)}
+                className="border-2 border-sky-300 bg-sky-800 px-2 py-0.5 text-xs font-bold text-white hover:bg-sky-700 cursor-pointer"
+              >
+                X
+              </button>
+            </div>
+
+            <p className="mb-4 text-xs sm:text-sm leading-relaxed text-sky-100">
+              {POPUP_MESSAGE}
+            </p>
+
+            <div className="mb-5 border-2 border-cyan-400/70 bg-slate-950/90 px-3 py-3 text-left">
+              <pre className="no-scrollbar overflow-x-auto text-xs sm:text-sm font-bold text-cyan-300 select-all">
+                <code>{POPUP_CUSTOM_CODE}</code>
+              </pre>
+            </div>
+
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={handlePopupBack}
+                className="pixel-btn bg-slate-900 px-4 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-200 hover:bg-slate-800 cursor-pointer"
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyCode}
+                className="pixel-btn bg-sky-600 px-4 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-white hover:bg-sky-500 cursor-pointer"
+              >
+                {copied ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {SNOWFLAKES.map((flake, index) => (
