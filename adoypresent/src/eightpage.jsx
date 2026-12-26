@@ -128,9 +128,6 @@ const DRAG_UP_ICON_IMAGE = 'bluecandycane.png'
 const CORNER_IMAGE = 'jumpingcat.gif'
 const EXTRA_CORNER_IMAGE = 'playingcat.gif'
 
-const POPUP_MESSAGE = 'Before you open the envelope, claim this first. VIP Code para sa main account mo Adoyyy. Thankyou :)'
-const POPUP_CUSTOM_CODE = 'J8V4-3FDQ-64KT-MYJP'
-
 function shuffleArray(items) {
   const copy = [...items]
   for (let i = copy.length - 1; i > 0; i--) {
@@ -188,8 +185,6 @@ function HangingCatShelf({ shelf, lookDirection = 'right' }) {
 
 export default function EightPage({ onBack, onNext }) {
   useState(() => buildRandomizedShelves())
-  const [showPopup, setShowPopup] = useState(true)
-  const [copied, setCopied] = useState(false)
   const [isLetterOpen, setIsLetterOpen] = useState(false)
   const [sealOffsetY, setSealOffsetY] = useState(0)
   const [isDraggingSeal, setIsDraggingSeal] = useState(false)
@@ -201,30 +196,6 @@ export default function EightPage({ onBack, onNext }) {
   const letterDragStartYRef = useRef(null)
   const letterDragStartScrollTopRef = useRef(0)
   const isLetterDraggingRef = useRef(false)
-
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(POPUP_CUSTOM_CODE)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {
-      const textArea = document.createElement('textarea')
-      textArea.value = POPUP_CUSTOM_CODE
-      document.body.appendChild(textArea)
-      textArea.select()
-      document.execCommand('copy')
-      document.body.removeChild(textArea)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    }
-  }
-
-  const handlePopupBack = () => {
-    setShowPopup(false)
-    if (onBack) {
-      onBack()
-    }
-  }
 
   const handleSealPointerDown = (e) => {
     if (isLetterOpen) return
@@ -356,71 +327,7 @@ export default function EightPage({ onBack, onNext }) {
         .no-scrollbar::-webkit-scrollbar {
           display: none;
         }
-        .pixel-box {
-          box-shadow:
-            0 0 0 3px #38bdf8,
-            0 0 0 6px #0c4a6e,
-            0 12px 0 6px #020617;
-          image-rendering: pixelated;
-        }
-        .pixel-btn {
-          box-shadow:
-            0 0 0 2px #7dd3fc,
-            0 4px 0 2px #0369a1;
-        }
-        .pixel-btn:active {
-          transform: translateY(4px);
-          box-shadow:
-            0 0 0 2px #7dd3fc,
-            0 0 0 2px #0369a1;
-        }
       `}</style>
-
-      {showPopup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 px-4 backdrop-blur-sm">
-          <div className="pixel-box w-full max-w-md bg-gradient-to-b from-blue-900 via-sky-950 to-indigo-950 p-5 sm:p-6 text-white font-mono">
-            <div className="mb-4 flex items-center justify-between border-b-2 border-sky-400/50 pb-2">
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-sky-300">
-                GIFT CODE
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowPopup(false)}
-                className="border-2 border-sky-300 bg-sky-800 px-2 py-0.5 text-xs font-bold text-white hover:bg-sky-700 cursor-pointer"
-              >
-                X
-              </button>
-            </div>
-
-            <p className="mb-4 text-xs sm:text-sm leading-relaxed text-sky-100">
-              {POPUP_MESSAGE}
-            </p>
-
-            <div className="mb-5 border-2 border-cyan-400/70 bg-slate-950/90 px-3 py-3 text-left">
-              <pre className="no-scrollbar overflow-x-auto text-xs sm:text-sm font-bold text-cyan-300 select-all">
-                <code>{POPUP_CUSTOM_CODE}</code>
-              </pre>
-            </div>
-
-            <div className="flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={handlePopupBack}
-                className="pixel-btn bg-slate-900 px-4 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-200 hover:bg-slate-800 cursor-pointer"
-              >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="pixel-btn bg-sky-600 px-4 py-2 text-xs sm:text-sm font-bold uppercase tracking-wider text-white hover:bg-sky-500 cursor-pointer"
-              >
-                {copied ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {SNOWFLAKES.map((flake, index) => (
@@ -541,7 +448,7 @@ export default function EightPage({ onBack, onNext }) {
                     For my favorite person,
                   </span>
                   <p className="text-justify text-xs sm:text-sm md:text-base leading-relaxed text-sky-100/95">
-                    Kamusta ka Adoy? Nandito na naman ako. Pang ilan ko na ba tong gift sayo? Ah basta ganun parin katulad ng sinabi ko na hindi ako mapapagod gumawa ng mga ganto hehe. Hindi naman halata siguro na I love giving gifts no? Ang saya kasi mag bigay lalo na sa taong sobrang mahalaga sa'kin. Alam ko na hindi ko naman need gawin yung mga bagay na to pero hindi ko alam, happy din kasi talaga ako every time na ginagawa ko yung mga to. Sana magustuhan mo parin yung mga to kahit na hindi man ganun ka ganda, sweet o kasing cute nung mga nauna. Another holidays na naman yung dumaan and I'm still here masaya paring gawin yung mga gantong bagay para sayo kahit na hindi na din talaga tayo ganun madalas nakakapag usap. So ayun na nga gusto ko lang i share na I have like 126 days (4 months) na lang here sa pinas kaya mas lalo kong chinecherish yung mga paraang ginagawa ko na alam kong mapapasaya ka kahit sa mga simpleng bagay. Gusto ko rin sabihin sa'yo na I can't see myself anymore na magagawa or gagawin yung same effort na nagawa ko sa'yo. Sinabi ko to kasi yun yung nararamdaman ko and yun yung totoo. Alam ko na hindi mo alam pero sobrang laki ng ambag mo sakin this year and kahit na ako hindi ko ma explain, siguro kasi sobrang halaga mong tao para sakin. Hindi din akong magsaswang sabihin na never akong nag sisi na nakilala kita and sobrang saya ko din. Gusto kitang batiin ng Merry Christmas Adoy, sana palagi kang maging masaya. Hindi ko na din alam Adoy kung ano pa sasabihin talaga kasi alam ko nasabi ko na sayo lahat dun sa mga previous binigay ko sayo. Para kay baby Aqui naman, sana lumaki sya ng maayos, masayahin and sana maging healthy siya always. Also sa family mo Adoy, sana maging okay lang din sila palagi. Gusto ko din sabihin Adoy na salamat palagi nang sobra. Nandito parin ako Adoyyy, I'm just one call away Adoyyy kapag need mo ng kausap or gusto mo mag rants makikinig parin ako. Sana lahat ng plano mo sa life is maging successful and matupad lalo na yung mga plans mo for baby Aqui and sana palagi ikaw na mag iingat Adoy. Again Merry Christmas and have a happy holidays. Wag mong kalimutan sinabi ko always Adoy ha na MAHALAGA KA PALAGI.
+                    Kamusta ka Adoy? Nandito na naman ako. Pang ilan ko na ba tong gift sayo? Ah basta ganun parin katulad ng sinabi ko na hindi ako mapapagod gumawa ng mga ganto hehe. Hindi naman halata siguro na I love giving gifts no? Ang saya kasi mag bigay lalo na sa taong sobrang mahalaga sa'kin. Alam ko na hindi ko naman need gawin yung mga bagay na to pero hindi ko alam, happy din kasi talaga ako every time na ginagawa ko yung mga to. Sana magustuhan mo parin yung mga to kahit na hindi man ganun ka ganda, sweet o kasing cute nung mga nauna. Another holidays na naman yung dumaan and I'm still here masaya paring gawin yung mga gantong bagay para sayo kahit na hindi na din talaga tayo ganun madalas nakakapag usap. So ayun na nga gusto ko lang i share na I have like 126 days (4 months) na lang here sa pinas kaya mas lalo kong chinecherish yung mga paraang ginagawa ko na alam kong mapapasaya ka kahit sa mga simpleng bagay. Gusto ko rin sabihin sa'yo na I can't see myself anymore na magagawa or gagawin yung same effort na nagawa ko sa'yo para sa ibang tao. Sinabi ko to kasi yun yung nararamdaman ko and yun yung totoo. Alam ko na hindi mo alam pero sobrang laki ng ambag mo sakin this year and kahit na ako hindi ko ma explain, siguro kasi sobrang halaga mong tao para sakin. Hindi din akong magsaswang sabihin na never akong nag sisi na nakilala kita and sobrang saya ko din. Gusto kitang batiin ng Merry Christmas Adoy, sana palagi kang maging masaya. Hindi ko na din alam Adoy kung ano pa sasabihin talaga kasi alam ko nasabi ko na sayo lahat dun sa mga previous binigay ko sayo. Para kay baby Aqui naman, sana lumaki sya ng maayos, masayahin and sana maging healthy siya always. Also sa family mo Adoy, sana maging okay lang din sila palagi. Gusto ko din sabihin Adoy na salamat palagi nang sobra. Nandito parin ako Adoyyy, I'm just one call away Adoyyy kapag need mo ng kausap or gusto mo mag rants makikinig parin ako. Sana lahat ng plano mo sa life is maging successful and matupad lalo na yung mga plans mo for baby Aqui and sana palagi ikaw na mag iingat Adoy. Again Merry Christmas and have a happy holidays. Wag mong kalimutan sinabi ko always Adoy ha na MAHALAGA KA PALAGI.
                   </p>
                 </div>
               </div>

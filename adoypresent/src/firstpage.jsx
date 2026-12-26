@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import NinethPage from './ninethpage'
 
 const SNOWFLAKES = [
   { left: '2%', size: 'text-xs', duration: '8s', delay: '0s', opacity: 'opacity-45' },
@@ -129,6 +130,37 @@ const NAMES = ['Yoda!', 'Adoy!', 'Jergen!', 'Aila Medel!']
 const CENTER_IMAGE = 'xmastree.png'
 const SLIDER_ICON_IMAGE = 'bluebox.png'
 
+function getPhNewYearCountdown() {
+  const now = new Date()
+  const phNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
+  const targetYear = phNow.getFullYear() + 1
+  const phTarget = new Date(
+    new Date(`${targetYear}-01-01T00:00:00+08:00`).toLocaleString('en-US', { timeZone: 'Asia/Manila' })
+  )
+  const diff = Math.max(0, phTarget.getTime() - phNow.getTime())
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24))
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
+  const minutes = Math.floor((diff / (1000 * 60)) % 60)
+  const seconds = Math.floor((diff / 1000) % 60)
+
+  const isOpenWindow =
+    phNow.getFullYear() === 2026 &&
+    phNow.getMonth() === 11 &&
+    phNow.getDate() === 31 &&
+    phNow.getHours() === 23 &&
+    phNow.getMinutes() === 11
+
+  return {
+    targetYear,
+    days: String(days).padStart(2, '0'),
+    hours: String(hours).padStart(2, '0'),
+    minutes: String(minutes).padStart(2, '0'),
+    seconds: String(seconds).padStart(2, '0'),
+    isOpenWindow,
+  }
+}
+
 function HangingCatShelf({ shelf, lookDirection = 'right' }) {
   const flipScale = lookDirection === 'right' ? -1 : 1
 
@@ -158,6 +190,7 @@ function HangingCatShelf({ shelf, lookDirection = 'right' }) {
 }
 
 export default function FirstPage({ onEnter }) {
+  const [showNinethPage, setShowNinethPage] = useState(false)
   const [typedPrefix, setTypedPrefix] = useState('')
   const [prefixDone, setPrefixDone] = useState(false)
   const [nameIndex, setNameIndex] = useState(0)
@@ -167,10 +200,18 @@ export default function FirstPage({ onEnter }) {
   const [maxDrag, setMaxDrag] = useState(110)
   const [isDragging, setIsDragging] = useState(false)
   const [unlocked, setUnlocked] = useState(false)
+  const [countdown, setCountdown] = useState(() => getPhNewYearCountdown())
 
   const trackRef = useRef(null)
   const thumbRef = useRef(null)
   const startXRef = useRef(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCountdown(getPhNewYearCountdown())
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     const updateMaxDrag = () => {
@@ -258,6 +299,15 @@ export default function FirstPage({ onEnter }) {
     }
   }
 
+  if (showNinethPage) {
+    return (
+      <NinethPage
+        onBack={() => setShowNinethPage(false)}
+        onNext={onEnter}
+      />
+    )
+  }
+
   const progressRatio = maxDrag > 0 ? dragX / maxDrag : 0
   const trackWidth = trackRef.current?.clientWidth || 0
   const thumbWidth = thumbRef.current?.clientWidth || 0
@@ -325,6 +375,74 @@ export default function FirstPage({ onEnter }) {
           animation: slideNudge 1.8s ease-in-out infinite;
         }
       `}</style>
+
+      <div className="fixed top-20 right-3 sm:top-24 sm:right-4 z-30 flex w-48 sm:w-56 flex-col gap-2 bg-transparent p-2 text-left">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-cyan-200 drop-shadow-[0_2px_8px_rgba(2,6,23,0.9)]">
+            New Year {countdown.targetYear}
+          </span>
+          <span className="text-[9px] font-semibold text-sky-200 drop-shadow-[0_2px_8px_rgba(2,6,23,0.9)]">
+            PH
+          </span>
+        </div>
+
+        <div className="grid grid-cols-4 gap-1">
+          <div className="flex flex-col items-center bg-transparent py-1">
+            <span className="font-mono text-xs sm:text-sm font-bold text-white leading-none drop-shadow-[0_2px_8px_rgba(2,6,23,0.9)]">
+              {countdown.days}
+            </span>
+            <span className="mt-0.5 text-[8px] uppercase tracking-wider text-sky-300/90 drop-shadow-[0_2px_6px_rgba(2,6,23,0.9)]">
+              Days
+            </span>
+          </div>
+          <div className="flex flex-col items-center bg-transparent py-1">
+            <span className="font-mono text-xs sm:text-sm font-bold text-white leading-none drop-shadow-[0_2px_8px_rgba(2,6,23,0.9)]">
+              {countdown.hours}
+            </span>
+            <span className="mt-0.5 text-[8px] uppercase tracking-wider text-sky-300/90 drop-shadow-[0_2px_6px_rgba(2,6,23,0.9)]">
+              Hrs
+            </span>
+          </div>
+          <div className="flex flex-col items-center bg-transparent py-1">
+            <span className="font-mono text-xs sm:text-sm font-bold text-white leading-none drop-shadow-[0_2px_8px_rgba(2,6,23,0.9)]">
+              {countdown.minutes}
+            </span>
+            <span className="mt-0.5 text-[8px] uppercase tracking-wider text-sky-300/90 drop-shadow-[0_2px_6px_rgba(2,6,23,0.9)]">
+              Min
+            </span>
+          </div>
+          <div className="flex flex-col items-center bg-transparent py-1">
+            <span className="font-mono text-xs sm:text-sm font-bold text-cyan-200 leading-none drop-shadow-[0_2px_10px_rgba(103,232,249,0.5)]">
+              {countdown.seconds}
+            </span>
+            <span className="mt-0.5 text-[8px] uppercase tracking-wider text-cyan-300 drop-shadow-[0_2px_6px_rgba(2,6,23,0.9)]">
+              Sec
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={!countdown.isOpenWindow}
+          onClick={() => {
+            if (countdown.isOpenWindow) setShowNinethPage(true)
+          }}
+          className={`inline-flex w-full items-center justify-center gap-1.5 bg-transparent px-2 py-1 text-[11px] font-semibold transition-all drop-shadow-[0_2px_8px_rgba(2,6,23,0.9)] ${
+            countdown.isOpenWindow
+              ? 'text-cyan-200 hover:text-white active:scale-95 cursor-pointer'
+              : 'text-sky-300/40 cursor-not-allowed'
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              countdown.isOpenWindow
+                ? 'bg-cyan-300 shadow-[0_0_8px_#67e8f9]'
+                : 'bg-sky-400/35'
+            }`}
+          />
+          <span>Open</span>
+        </button>
+      </div>
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {SNOWFLAKES.map((flake, index) => (
