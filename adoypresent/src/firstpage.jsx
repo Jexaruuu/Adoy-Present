@@ -129,25 +129,22 @@ const PREFIX_TEXT = 'Merry Christmas and Happy Holidays, '
 const NAMES = ['Yoda!', 'Adoy!', 'Jergen!', 'Aila Medel!']
 const CENTER_IMAGE = 'xmastree.png'
 const SLIDER_ICON_IMAGE = 'bluebox.png'
+const NEW_YEAR_2027_MS = Date.parse('2027-01-01T00:00:00+08:00')
+const TARGET_OPEN_MS = Date.parse('2026-12-31T23:11:00+08:00')
 
 function getPhNewYearCountdown() {
-  const now = new Date()
-  const phNow = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
-  const targetYear = phNow.getFullYear() + 1
-  const phTarget = new Date(
-    new Date(`${targetYear}-01-01T00:00:00+08:00`).toLocaleString('en-US', { timeZone: 'Asia/Manila' })
-  )
-  const diff = Math.max(0, phTarget.getTime() - phNow.getTime())
+  const nowMs = Date.now()
+  const diff = Math.max(0, NEW_YEAR_2027_MS - nowMs)
 
   const days = Math.floor(diff / (1000 * 60 * 60 * 24))
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24)
   const minutes = Math.floor((diff / (1000 * 60)) % 60)
   const seconds = Math.floor((diff / 1000) % 60)
 
-  const isOpenWindow = true
+  const isOpenWindow = nowMs >= TARGET_OPEN_MS
 
   return {
-    targetYear,
+    targetYear: 2027,
     days: String(days).padStart(2, '0'),
     hours: String(hours).padStart(2, '0'),
     minutes: String(minutes).padStart(2, '0'),
