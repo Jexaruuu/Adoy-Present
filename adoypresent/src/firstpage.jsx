@@ -144,12 +144,7 @@ function getPhNewYearCountdown() {
   const minutes = Math.floor((diff / (1000 * 60)) % 60)
   const seconds = Math.floor((diff / 1000) % 60)
 
-  const isOpenWindow =
-    phNow.getFullYear() === 2026 &&
-    phNow.getMonth() === 11 &&
-    phNow.getDate() === 31 &&
-    phNow.getHours() === 23 &&
-    phNow.getMinutes() === 11
+  const isOpenWindow = true
 
   return {
     targetYear,
